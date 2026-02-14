@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+:root{--bg:#08080c;--surface:#111118;--surface-2:#18181f;--surface-3:#1e1e28;--border:#252535;--border-hover:#35354a;--text:#eaeaf2;--text-2:#a0a0b8;--text-dim:#606078;--text-faint:#404055;--blue:#5b8af5;--blue-d:#2d4578;--blue-bg:rgba(91,138,245,.08);--green:#3dd9a0;--green-d:#1e6d50;--green-bg:rgba(61,217,160,.08);--amber:#f0a030;--amber-d:#785020;--amber-bg:rgba(240,160,48,.08);--purple:#a48bf5;--purple-d:#524078;--purple-bg:rgba(164,139,245,.08);--red:#f07070;--red-d:#783838;--red-bg:rgba(240,112,112,.08);--cyan:#40d8e8;--cyan-d:#206878;--cyan-bg:rgba(64,216,232,.08);--gray:#888;--gray-d:#444;--gray-bg:rgba(136,136,136,.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',-apple-system,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+
+/* Nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(8,8,12,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 24px}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;height:52px;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-btn{flex-shrink:0;padding:6px 14px;border:1px solid transparent;background:transparent;color:var(--text-dim);font-family:'DM Sans',sans-serif;font-size:.73rem;font-weight:500;border-radius:7px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.nav-btn:hover{color:var(--text-2);border-color:var(--border)}
+.nav-btn.active{color:var(--text);background:var(--surface-2);border-color:var(--border)}
+
+/* Sections */
+.section{display:none;max-width:1000px;margin:0 auto;padding:80px 24px 60px;animation:fadeIn .3s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* Typography */
+.tag{font-family:'JetBrains Mono',monospace;font-size:.66rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+h1{font-family:'Instrument Serif',serif;font-size:2.5rem;font-weight:400;line-height:1.15;letter-spacing:-.02em;margin-bottom:14px}
+h1 em{font-style:italic;color:var(--blue)}
+h2{font-family:'Instrument Serif',serif;font-size:1.6rem;font-weight:400;line-height:1.25;margin:40px 0 10px}
+h3{font-size:.92rem;font-weight:600;margin-bottom:6px}
+.lead{font-size:.95rem;color:var(--text-2);max-width:700px;margin-bottom:36px;line-height:1.7}
+p{color:var(--text-2);margin-bottom:14px;font-size:.87rem}
+.sep{width:48px;height:2px;background:var(--border);margin:40px 0}
+
+/* Cards & Grids */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:24px;margin-bottom:14px;transition:border-color .2s}
+.card:hover{border-color:var(--border-hover)}
+.g{display:grid;gap:14px;margin-bottom:14px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:768px){.g2,.g3,.g4{grid-template-columns:1fr}h1{font-size:1.8rem}}
+
+/* Stats */
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:20px;text-align:center}
+.stat .v{font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:600;line-height:1;margin-bottom:4px}
+.stat .l{font-size:.72rem;color:var(--text-dim)}
+.stat.blue .v{color:var(--blue)}.stat.green .v{color:var(--green)}.stat.amber .v{color:var(--amber)}.stat.purple .v{color:var(--purple)}.stat.red .v{color:var(--red)}.stat.cyan .v{color:var(--cyan)}.stat.gray .v{color:var(--gray)}
+
+/* Pain items */
+.pain{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:11px;margin-bottom:10px}
+.pain-i{flex-shrink:0;width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.pain-i.red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-d)}
+.pain-i.amber{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-d)}
+.pain .t{font-size:.82rem;color:var(--text-2);line-height:1.55}
+.pain .t strong{color:var(--text);font-weight:600}
+
+/* Team breakdown */
+.tb{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.tb .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.tb .n{font-weight:600;font-size:.85rem;min-width:180px}
+.tb .c{font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:600;min-width:36px}
+.tb .d{font-size:.75rem;color:var(--text-dim);flex:1}
+
+/* Org nodes */
+.org-node{display:flex;align-items:center;justify-content:center;padding:14px 24px;border-radius:11px;font-weight:600;font-size:.85rem;text-align:center;border:1px solid var(--border);max-width:400px;margin:0 auto}
+.org-conn{display:flex;justify-content:center;padding:10px 0}.org-conn .line{width:2px;height:24px;background:var(--border)}
+
+/* Role blocks */
+.role-block{background:var(--surface);border:1px solid var(--border);border-radius:13px;margin-bottom:14px;overflow:hidden;transition:border-color .2s}
+.role-block:hover{border-color:var(--border-hover)}
+.role-head{padding:16px 22px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none}
+.role-head h3{margin:0;display:flex;align-items:center;gap:10px;font-size:.88rem}
+.role-head .arr{font-size:.7rem;color:var(--text-dim);transition:transform .2s}
+.role-block.open .arr{transform:rotate(180deg)}
+.role-body{display:none;padding:0 22px 18px}
+.role-block.open .role-body{display:block}
+
+/* Task groups */
+.tg-title{font-family:'JetBrains Mono',monospace;font-size:.63rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);margin-top:14px}
+.tg-title:first-child{margin-top:0}
+.tl{list-style:none;display:flex;flex-direction:column;gap:4px}
+.tl li{display:flex;align-items:flex-start;gap:10px;font-size:.78rem;color:var(--text-2);padding:5px 0;line-height:1.5}
+.owner{flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:.63rem;padding:2px 7px;border-radius:4px;margin-top:1px;font-weight:500}
+.owner.cto{background:var(--purple-bg);color:var(--purple)}.owner.vp{background:var(--blue-bg);color:var(--blue)}.owner.em{background:var(--green-bg);color:var(--green)}.owner.pl{background:var(--amber-bg);color:var(--amber)}.owner.shared{background:var(--cyan-bg);color:var(--cyan)}.owner.sales{background:var(--red-bg);color:var(--red)}.owner.hr{background:var(--purple-bg);color:var(--purple)}.owner.ops{background:var(--gray-bg);color:var(--gray)}.owner.mkt{background:var(--cyan-bg);color:var(--cyan)}.owner.part{background:var(--amber-bg);color:var(--amber)}.owner.rec{background:var(--purple-bg);color:var(--purple)}.owner.lc{background:rgba(255,255,255,.06);color:var(--text-2);border:1px solid var(--border)}
+
+/* Interface cards */
+.iface{background:var(--surface);border:1px solid var(--border);border-radius:13px;margin-bottom:10px;overflow:hidden}
+.iface:hover{border-color:var(--border-hover)}
+.iface-h{display:flex;align-items:center;justify-content:space-between;padding:15px 22px;cursor:pointer;user-select:none}
+.iface-h h3{font-size:.88rem;margin:0;display:flex;align-items:center;gap:10px}
+.iface-h .meta{display:flex;align-items:center;gap:12px}
+.freq{font-family:'JetBrains Mono',monospace;font-size:.63rem;padding:3px 10px;border-radius:6px;background:var(--surface-3);color:var(--text-dim);border:1px solid var(--border)}
+.iface-h .arr{font-size:.7rem;color:var(--text-dim);transition:transform .2s}
+.iface.open .arr{transform:rotate(180deg)}
+.iface-b{display:none;padding:0 22px 18px}
+.iface.open .iface-b{display:block}
+.iface-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:768px){.iface-cols{grid-template-columns:1fr}}
+.iface-col h4{font-family:'JetBrains Mono',monospace;font-size:.63rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.iface-col.vp h4{color:var(--blue);border-color:var(--blue-d)}
+.iface-col.other h4{color:var(--text-dim)}
+.iface-col ul{list-style:none;display:flex;flex-direction:column;gap:5px}
+.iface-col li{font-size:.77rem;color:var(--text-2);padding-left:15px;position:relative;line-height:1.5}
+.iface-col li::before{content:'›';position:absolute;left:0;color:var(--text-faint);font-weight:700}
+.iface-col.vp li::before{color:var(--blue)}
+.cto-note{margin-top:12px;padding:10px 14px;background:var(--purple-bg);border:1px solid var(--purple-d);border-radius:8px;font-size:.75rem;color:var(--text-2)}
+.cto-note strong{color:var(--purple)}
+
+/* Decision table */
+.tw{overflow-x:auto;margin:20px 0;border:1px solid var(--border);border-radius:11px}
+.dt{width:100%;border-collapse:collapse;font-size:.78rem}
+.dt th{text-align:left;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:.63rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);border-bottom:2px solid var(--border);background:var(--surface)}
+.dt td{padding:9px 14px;border-bottom:1px solid var(--border);color:var(--text-2);vertical-align:top}
+.dt tr:hover td{background:var(--surface)}
+.dt .dn{color:var(--text);font-weight:500}
+.dt .cat td{padding-top:18px;font-family:'JetBrains Mono',monospace;font-size:.66rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;border-bottom:none}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.66rem;font-weight:500}
+.badge.b-cto{background:var(--purple-bg);color:var(--purple)}.badge.b-vp{background:var(--blue-bg);color:var(--blue)}.badge.b-em{background:var(--green-bg);color:var(--green)}.badge.b-pl{background:var(--amber-bg);color:var(--amber)}.badge.b-lc{background:rgba(255,255,255,.06);color:var(--text-2)}
+
+/* Callout */
+.callout{padding:22px 26px;border-radius:13px;margin:28px 0;border:1px solid}
+.callout.blue{background:var(--blue-bg);border-color:var(--blue-d)}.callout.green{background:var(--green-bg);border-color:var(--green-d)}.callout.amber{background:var(--amber-bg);border-color:var(--amber-d)}.callout.purple{background:var(--purple-bg);border-color:var(--purple-d)}.callout.cyan{background:var(--cyan-bg);border-color:var(--cyan-d)}
+.callout h3{font-size:.88rem;margin-bottom:6px}
+.callout.blue h3{color:var(--blue)}.callout.green h3{color:var(--green)}.callout.amber h3{color:var(--amber)}.callout.purple h3{color:var(--purple)}.callout.cyan h3{color:var(--cyan)}
+.callout p{font-size:.8rem;color:var(--text-2);margin:0}
+.hl{color:var(--cyan);font-weight:500}
+
+/* Staffing flow */
+.sf{display:flex;gap:14px;align-items:flex-start;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:13px;margin-bottom:10px}
+.sf:hover{border-color:var(--border-hover)}
+.sf-n{flex-shrink:0;width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.85rem;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-d)}
+.sf h4{font-size:.88rem;font-weight:600;margin-bottom:4px}
+.sf p{font-size:.8rem;color:var(--text-2);margin:0}
+
+/* Timeline */
+.tl-wrap{margin:28px 0;position:relative}
+.tl-wrap::before{content:'';position:absolute;left:22px;top:0;bottom:0;width:2px;background:var(--border)}
+.tl-item{position:relative;padding-left:60px;padding-bottom:28px}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{position:absolute;left:14px;top:3px;width:18px;height:18px;border-radius:50%;border:3px solid;background:var(--bg)}
+.tl-item:nth-child(1) .tl-dot{border-color:var(--green)}.tl-item:nth-child(2) .tl-dot{border-color:var(--blue)}.tl-item:nth-child(3) .tl-dot{border-color:var(--amber)}.tl-item:nth-child(4) .tl-dot{border-color:var(--purple)}
+.tl-label{font-family:'JetBrains Mono',monospace;font-size:.66rem;font-weight:600;letter-spacing:.06em;margin-bottom:5px}
+.tl-item:nth-child(1) .tl-label{color:var(--green)}.tl-item:nth-child(2) .tl-label{color:var(--blue)}.tl-item:nth-child(3) .tl-label{color:var(--amber)}.tl-item:nth-child(4) .tl-label{color:var(--purple)}
+.tl-item h4{font-size:.88rem;font-weight:600;margin-bottom:5px}
+.tl-item ul{list-style:none;display:flex;flex-direction:column;gap:3px}
+.tl-item li{font-size:.78rem;color:var(--text-2);padding-left:14px;position:relative;line-height:1.5}
+.tl-item li::before{content:'→';position:absolute;left:0;color:var(--text-faint);font-size:.7rem}
+
+/* Metrics */
+.metric-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:.8rem}
+.metric-row:last-child{border-bottom:none}
+.metric-row .mn{color:var(--text-2)}
+.metric-row .mt{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:500}
+
+/* Time bars */
+.time-bar{display:flex;border-radius:9px;overflow:hidden;height:36px;margin-bottom:10px}
+.time-seg{display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:600}
+.time-legend{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:24px}
+.time-legend-item{display:flex;align-items:center;gap:7px;font-size:.73rem;color:var(--text-2)}
+.time-legend-dot{width:9px;height:9px;border-radius:3px}
+
+/* Practice chips */
+.pr-bar{margin-top:20px;padding:18px 22px;border:1.5px dashed var(--amber-d);border-radius:13px;position:relative;background:var(--amber-bg)}
+.pr-bar .pr-label{position:absolute;top:-10px;left:18px;background:var(--bg);padding:2px 10px;font-family:'JetBrains Mono',monospace;font-size:.63rem;font-weight:600;color:var(--amber);letter-spacing:.07em;text-transform:uppercase}
+.pr-chips{display:flex;gap:8px;flex-wrap:wrap}
+.pr-chip{padding:7px 14px;background:var(--surface);border:1px solid var(--amber-d);border-radius:7px;font-size:.75rem;color:var(--amber);font-weight:500}
+
+/* Career ladder */
+.cl{display:flex;gap:12px;margin:16px 0}
+.cl-item{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.cl-item .cl-level{font-family:'JetBrains Mono',monospace;font-size:.9rem;font-weight:600;color:var(--green);margin-bottom:4px}
+.cl-item .cl-title{font-size:.78rem;font-weight:600;margin-bottom:4px}
+.cl-item .cl-focus{font-size:.72rem;color:var(--text-dim)}
+.cl-arrow{display:flex;align-items:center;color:var(--text-faint);font-size:1.2rem}
+
+/* What works */
+.ww{display:flex;align-items:flex-start;gap:8px;font-size:.82rem;color:var(--green);padding:4px 0}
+.ww::before{content:'✓';flex-shrink:0;font-size:.7rem}
+
+/* Span rules */
+.sr{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:.8rem;color:var(--text-2)}
+.sr .sr-icon{flex-shrink:0;width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-d)}
+
+.footer{text-align:center;padding:40px 24px;border-top:1px solid var(--border);margin-top:40px}
+.footer p{font-size:.75rem;color:var(--text-faint)}
+
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="nav-inner" id="nav"></div></nav>
+
+<!-- Sections (structure only; all text comes from content-config.js) -->
+<div id="sec-ctx" class="section"><div id="ctx-container"></div></div>
+<div id="sec-str" class="section"><div id="str-container"></div></div>
+<div id="sec-roles" class="section"><div id="roles-page-container"></div></div>
+<div id="sec-em" class="section"><div id="em-page-container"></div></div>
+<div id="sec-iface" class="section"><div id="iface-page-container"></div></div>
+<div id="sec-tasks" class="section"><div id="tasks-page-container"></div></div>
+<div id="sec-dec" class="section"><div id="dec-page-container"></div></div>
+<div id="sec-staff" class="section"><div id="staff-page-container"></div></div>
+<div id="sec-mig" class="section"><div id="mig-page-container"></div></div>
+<div id="sec-met" class="section"><div id="met-page-container"></div></div>
+
+<div class="footer"><p id="footer-text"></p></div>
+
+<!-- Config (single source of truth) -->
+<script src="./content-config.js"></script>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// Rendering — all copy comes from CONFIG in content-config.js
+// ─────────────────────────────────────────────────────────────
+
+(function initMeta(){
+  if (typeof CONFIG !== 'object') {
+    document.body.innerHTML = '<div style="padding:24px;font-family:system-ui;color:#fff">CONFIG not found. Check that content-config.js is loaded correctly.</div>';
+    return;
+  }
+  document.title = CONFIG.docTitle || document.title;
+  document.documentElement.lang = CONFIG.lang || 'es';
+  document.getElementById('footer-text').textContent = CONFIG.footerText || '';
+})();
+
+// ── Navigation ──
+function go(id, btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const sec = document.getElementById('sec-'+id);
+  if (sec) sec.classList.add('active');
+  if (btn) btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function tog(el){ el.closest('.role-block,.iface,.team-block')?.classList.toggle('open'); }
+
+function renderNav(){
+  const nav = document.getElementById('nav');
+  nav.innerHTML = (CONFIG.nav || []).map((it, i)=>`
+    <button class="nav-btn${i===0?' active':''}" data-id="${it.id}">${it.label}</button>
+  `).join('');
+  nav.querySelectorAll('.nav-btn').forEach((b, i)=>{
+    b.addEventListener('click', ()=>go(b.dataset.id, b));
+  });
+  // default section
+  const first = (CONFIG.nav && CONFIG.nav[0] && CONFIG.nav[0].id) ? CONFIG.nav[0].id : 'ctx';
+  document.getElementById('sec-'+first)?.classList.add('active');
+}
+renderNav();
+
+// ── Helpers ──
+function h1Title(section) {
+  return (section && section.titleHtml) ? section.titleHtml : (section && section.title) ? section.title : '';
+}
+
+function renderStats(stats){
+  return `<div class="g g4" style="margin-bottom:24px">
+    ${stats.map(s=>`
+      <div class="stat ${s.color}"><div class="v">${s.value}</div><div class="l">${s.label}</div></div>
+    `).join('')}
+  </div>`;
+}
+
+function renderTaskGroups(groups, ownerClass){
+  return groups.map(g=>`<div class="tg-title">${g.title}</div><ul class="tl">${g.tasks.map(t=>`<li><span class="owner ${ownerClass}">${ownerClass.toUpperCase()}</span> ${t}</li>`).join('')}</ul>`).join('');
+}
+
+function renderRoleBlock(cfg, color, ownerClass, isOpen=false){
+  return `<div class="role-block${isOpen?' open':''}">
+    <div class="role-head" onclick="tog(this)">
+      <h3><span style="color:var(--${color})">⬤</span> ${cfg.tag} <span class="freq">${cfg.subtitle}</span></h3>
+      <span class="arr">▼</span>
+    </div>
+    <div class="role-body">${renderTaskGroups(cfg.groups, ownerClass)}</div>
+  </div>`;
+}
+
+function renderCallout(callout){
+  if (!callout) return '';
+  return `<div class="callout ${callout.color}">
+    <h3>${callout.title}</h3>
+    <p>${callout.bodyHtml || callout.body || ''}</p>
+  </div>`;
+}
+
+// ── Section 1: Context ──
+(function renderContext(){
+  const S = CONFIG.context;
+  document.getElementById('ctx-container').innerHTML = `
+    <div class="tag">${S.tag}</div>
+    <h1>${h1Title(S)}</h1>
+    <p class="lead">${S.lead}</p>
+    ${renderStats(S.stats)}
+    <h2>${S.teamBreakdown.title}</h2>
+    ${S.teamBreakdown.teams.map(t=>`
+      <div class="tb">
+        <div class="dot" style="background:var(--${t.color})"></div>
+        <div class="n">${t.name}</div>
+        <div class="c" style="color:var(--${t.color})">${t.count}</div>
+        <div class="d">${t.detail}</div>
+      </div>
+    `).join('')}
+    <h2>${S.painMeta.title}</h2>
+    ${S.painPoints.map(p=>`
+      <div class="pain">
+        <div class="pain-i ${p.type}">${p.icon}</div>
+        <div class="t">${p.textHtml || p.text}</div>
+      </div>
+    `).join('')}
+    <h2>${S.whatWorksMeta.title}</h2>
+    ${S.whatWorks.map(w=>`<div class="ww">${w}</div>`).join('')}
+  `;
+})();
+
+// ── Section 2: Structure ──
+(function renderStructure(){
+  const S = CONFIG.structure;
+  document.getElementById('str-container').innerHTML = `
+    <div class="tag">${S.tag}</div>
+    <h1>${h1Title(S)}</h1>
+    <p class="lead">${S.lead}</p>
+
+    <div class="org-node" style="background:var(--purple-bg);border-color:var(--purple-d);color:var(--purple)">${S.org.cto}</div>
+    <div class="org-conn"><div class="line"></div></div>
+    <div class="org-node" style="background:var(--blue-bg);border-color:var(--blue-d);color:var(--blue);font-size:.95rem;padding:18px 28px">${S.org.vp}</div>
+    <div class="org-conn"><div class="line"></div></div>
+    <div class="org-node" style="background:rgba(255,255,255,.04);border-color:var(--border);color:var(--text-2);max-width:520px;font-size:.82rem">${S.org.lc}</div>
+    <div class="org-conn"><div class="line"></div></div>
+
+    <div class="g g2" style="margin-top:8px">
+      ${S.teamCards.map(c=>`
+        <div class="card" style="border-color:var(--${c.border})">
+          <h3 style="color:var(--${c.color});font-size:.85rem">${c.title}</h3>
+          <p style="font-size:.8rem">${c.subtitle}</p>
+          <p style="font-size:.78rem;color:var(--text-dim)">${c.body}</p>
+        </div>
+      `).join('')}
+    </div>
+
+    <h2>${S.practicesMeta.title}</h2>
+    <div class="pr-bar">
+      <span class="pr-label">${S.practicesMeta.label}</span>
+      <div class="pr-chips">${S.practices.map(i=>`<div class="pr-chip">${i}</div>`).join('')}</div>
+    </div>
+
+    <h2>${S.spanRules.title}</h2>
+    ${S.spanRules.items.map(r=>`<div class="sr"><div class="sr-icon">${r.icon}</div> ${r.text}</div>`).join('')}
+
+    ${renderCallout(S.calloutOneVP)}
+  `;
+})();
+
+// ── Section 3: Roles (page wrapper) ──
+(function renderRolesPage(){
+  const P = CONFIG.rolesPage;
+  const rolesHtml =
+    renderRoleBlock(CONFIG.roles.cto, 'purple', 'cto', true) +
+    renderRoleBlock(CONFIG.roles.vp, 'blue', 'vp', true) +
+    renderRoleBlock(CONFIG.roles.shared, 'cyan', 'shared') +
+    renderRoleBlock(CONFIG.roles.leadershipCouncil, 'text-2', 'lc');
+
+  function timeBar(segments){
+    return `
+      <div class="time-bar">
+        ${segments.map((s, idx)=>`<div class="time-seg" style="flex:${s.percent};background:var(--${idx===0?'blue':idx===1?'green':idx===2?'amber':'purple'});color:${idx===2?'#000':'#fff'}">${s.percent}%</div>`).join('')}
+      </div>
+      <div class="time-legend">
+        ${segments.map((s, idx)=>`<div class="time-legend-item"><div class="time-legend-dot" style="background:var(--${idx===0?'blue':idx===1?'green':idx===2?'amber':'purple'})"></div>${s.label}</div>`).join('')}
+      </div>
+    `;
+  }
+
+  document.getElementById('roles-page-container').innerHTML = `
+    <div class="tag">${P.tag}</div>
+    <h1>${h1Title(P)}</h1>
+    <p class="lead">${P.lead}</p>
+    <div id="roles-container">${rolesHtml}</div>
+
+    <h2>${CONFIG.rolesTime?.title || 'Distribución de tiempo'}</h2>
+
+    <div style="margin-bottom:6px;font-size:.73rem;color:var(--text-dim)">${P.timeBars.vpLabel}</div>
+    ${timeBar(P.timeBars.segments)}
+
+    <div style="margin-top:20px;margin-bottom:6px;font-size:.73rem;color:var(--text-dim)">${P.timeBars.ctoLabel}</div>
+    ${timeBar(P.timeBars.segmentsCTO)}
+  `;
+})();
+
+// ── Section 4: EM detail (page wrapper) ──
+(function renderEmPage(){
+  const S = CONFIG.emDetail;
+  const ladder = (S.careerLadder && S.careerLadder.items) ? `
+    <h2>${S.careerLadder.title}</h2>
+    <div class="cl">
+      ${S.careerLadder.items.map((it, i)=>`
+        <div class="cl-item">
+          <div class="cl-level">${it.level}</div>
+          <div class="cl-title">${it.title}</div>
+          <div class="cl-focus">${it.focus}</div>
+        </div>
+        ${i < S.careerLadder.items.length-1 ? '<div class="cl-arrow">→</div>' : ''}
+      `).join('')}
+    </div>
+  ` : '';
+
+  document.getElementById('em-page-container').innerHTML = `
+    <div class="tag">${S.tag}</div>
+    <h1>${h1Title(S)}</h1>
+    <p class="lead">${S.lead}</p>
+
+    ${S.responsibilities.map(r=>`
+      <div class="tg-title">${r.title}</div>
+      <ul class="tl">${r.tasks.map(t=>`<li><span class="owner em">EM</span> ${t}</li>`).join('')}</ul>
+    `).join('')}
+
+    ${renderCallout(S.callout)}
+    ${ladder}
+  `;
+})();
+
+// ── Section 5: Interfaces (page wrapper) ──
+(function renderInterfacesPage(){
+  const S = CONFIG.interfaces;
+  const items = S.items.map((iface, i)=>`
+    <div class="iface${i===0?' open':''}">
+      <div class="iface-h" onclick="tog(this)">
+        <h3><span style="color:var(--${iface.color})">⬤</span> ${iface.name}</h3>
+        <div class="meta"><span class="freq">${iface.ritual}</span><span class="arr">▼</span></div>
+      </div>
+      <div class="iface-b">
+        <div class="iface-cols">
+          <div class="iface-col vp"><h4>${iface.vpSide.title}</h4><ul>${iface.vpSide.tasks.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+          <div class="iface-col other"><h4>${iface.otherSide.title}</h4><ul>${iface.otherSide.tasks.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+        </div>
+        <div class="cto-note"><strong>${S.ctoLabel || 'CTO'}:</strong> ${iface.ctoRole}</div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('iface-page-container').innerHTML = `
+    <div class="tag">${S.tag}</div>
+    <h1>${h1Title(S)}</h1>
+    <p class="lead">${S.lead}</p>
+    <div id="iface-container">${items}</div>
+  `;
+})();
+
+// ── Section 6: Tasks (page wrapper) ──
+(function renderTasksPage(){
+  const P = CONFIG.tasksPage;
+  const emBlock = `
+    <div class="role-block">
+      <div class="role-head" onclick="tog(this)">
+        <h3><span style="color:var(--green)">⬤</span> ${P.engineeringManagers.title} <span class="freq">${P.engineeringManagers.subtitle}</span></h3>
+        <span class="arr">▼</span>
+      </div>
+      <div class="role-body">
+        ${CONFIG.emDetail.responsibilities.map(r=>`
+          <div class="tg-title">${r.title}</div>
+          <ul class="tl">${r.tasks.map(t=>`<li><span class="owner em">EM</span> ${t}</li>`).join('')}</ul>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  const plBlock = `
+    <div class="role-block">
+      <div class="role-head" onclick="tog(this)">
+        <h3><span style="color:var(--amber)">⬤</span> ${P.practiceLeads.title} <span class="freq">${P.practiceLeads.subtitle}</span></h3>
+        <span class="arr">▼</span>
+      </div>
+      <div class="role-body">
+        ${P.practiceLeads.groups.map(g=>`
+          <div class="tg-title">${g.title}</div>
+          <ul class="tl">${g.tasks.map(t=>`<li><span class="owner pl">PL</span> ${t}</li>`).join('')}</ul>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  const otherTeams = `
+    <div class="role-block">
+      <div class="role-head" onclick="tog(this)">
+        <h3><span style="color:var(--red)">⬤</span> ${P.otherTeams.title} <span class="freq">${P.otherTeams.subtitle}</span></h3>
+        <span class="arr">▼</span>
+      </div>
+      <div class="role-body">
+        ${P.otherTeams.groups.map(g=>`
+          <div class="tg-title">${g.title}</div>
+          <ul class="tl">${g.tasks.map(t=>`<li><span class="owner ${g.owner}">${g.owner.toUpperCase()}</span> ${t}</li>`).join('')}</ul>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('tasks-page-container').innerHTML = `
+    <div class="tag">${P.tag}</div>
+    <h1>${h1Title(P)}</h1>
+    <p class="lead">${P.lead}</p>
+    <div id="tasks-container">
+      ${renderRoleBlock(CONFIG.roles.cto, 'purple', 'cto', true)}
+      ${renderRoleBlock(CONFIG.roles.shared, 'cyan', 'shared')}
+      ${renderRoleBlock(CONFIG.roles.vp, 'blue', 'vp')}
+      ${renderRoleBlock(CONFIG.roles.leadershipCouncil, 'text-2', 'lc')}
+      ${emBlock}
+      ${plBlock}
+      ${otherTeams}
+    </div>
+  `;
+})();
+
+// ── Section 7: Decisions (page wrapper) ──
+(function renderDecisionsPage(){
+  const S = CONFIG.decisions;
+  const table = S.table;
+  const headers = table.headers.map(h=>`<th style="min-width:${h.minWidth}">${h.label}</th>`).join('');
+  const rows = table.categories.map(cat=>`
+    <tr class="cat"><td colspan="4" style="color:var(--${cat.color})">${cat.cat}</td></tr>
+    ${cat.rows.map(r=>`<tr><td class="dn">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}
+  `).join('');
+
+  const stats = (S.summaryStats || []).length ? `
+    <div class="g g4" style="margin-top:24px">
+      ${S.summaryStats.map(s=>`<div class="stat ${s.color}"><div class="v">${s.value}</div><div class="l">${s.label}</div></div>`).join('')}
+    </div>
+  ` : '';
+
+  document.getElementById('dec-page-container').innerHTML = `
+    <div class="tag">${S.tag}</div>
+    <h1>${h1Title(S)}</h1>
+    <p class="lead">${S.lead}</p>
+
+    <div class="tw"><table class="dt">
+      <thead><tr>${headers}</tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+
+    ${stats}
+    ${renderCallout(S.callout)}
+  `;
+})();
+
+// ── Section 8: Staffing (page wrapper) ──
+(function renderStaffingPage(){
+  const S = CONFIG.staffing;
+  document.getElementById('staff-page-container').innerHTML = `
+    <div class="tag">${S.tag}</div>
+    <h1>${h1Title(S)}</h1>
+    <p class="lead">${S.lead}</p>
+
+    ${S.process.map(s=>`
+      <div class="sf"><div class="sf-n">${s.step}</div><div><h4>${s.title}</h4><p>${s.description}</p></div></div>
+    `).join('')}
+
+    ${renderCallout(S.callout)}
+  `;
+})();
+
+// ── Section 9: Migration (page wrapper) ──
+(function renderMigrationPage(){
+  const S = CONFIG.migration;
+  document.getElementById('mig-page-container').innerHTML = `
+    <div class="tag">${S.tag}</div>
+    <h1>${h1Title(S)}</h1>
+    <p class="lead">${S.lead}</p>
+
+    <div class="tl-wrap">${S.phases.map(p=>`
+      <div class="tl-item"><div class="tl-dot"></div>
+        <div class="tl-label">${p.label}</div>
+        <h4>${p.title}</h4>
+        <ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul>
+      </div>
+    `).join('')}</div>
+
+    ${renderCallout(S.callout)}
+  `;
+})();
+
+// ── Section 10: Metrics (page wrapper) ──
+(function renderMetricsPage(){
+  const S = CONFIG.metrics;
+  document.getElementById('met-page-container').innerHTML = `
+    <div class="tag">${S.tag}</div>
+    <h1>${h1Title(S)}</h1>
+    <p class="lead">${S.lead}</p>
+
+    <div class="g g2">
+      ${S.categories.map(c=>`
+        <div class="card">
+          <h3 style="color:var(--${c.color});font-size:.85rem">${c.title}</h3>
+          ${c.items.map(i=>`<div class="metric-row"><span class="mn">${i.metric}</span><span class="mt" style="color:var(--${c.color})">${i.target}</span></div>`).join('')}
+        </div>
+      `).join('')}
+    </div>
+  `;
+})();
+
+</script>
+</body>
+</html>
